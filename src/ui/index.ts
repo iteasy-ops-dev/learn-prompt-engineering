@@ -159,3 +159,36 @@ export type {
   PromptInputStyleClasses,
   PromptInputEventHandlers,
 } from './promptInput';
+
+// 응답 표시 컴포넌트
+export {
+  createResponseDisplayConfig,
+  createResponseDisplayState,
+  updateResponseDisplayState,
+  getResponseMetadata,
+  formatDuration,
+  extractCodeBlocks,
+  getResponseDisplayAriaLabel,
+  getResponseDisplayAriaDescribedBy,
+  getResponseDisplayStyleClasses,
+  getEmptyStateMessage,
+  copyToClipboard,
+  formatMetadataDisplay,
+  isResponseEmpty,
+  getContainerStyle,
+} from './responseDisplay';
+
+// 응답 표시 타입 내보내기
+export type {
+  ResponseDisplayConfig,
+  ResponseDisplayConfigOptions,
+  ResponseDisplayState,
+  ResponseDisplayStateOptions,
+  ResponseDisplayStateUpdate,
+  ResponseMetadata,
+  CodeBlock,
+  EmptyStateMessage,
+  CopyResult,
+  ResponseDisplayStyleClasses,
+  ResponseDisplayEventHandlers,
+} from './responseDisplay';
