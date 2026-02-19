@@ -3,3 +3,4 @@
  */
 
 export * from './bundleOptimization';
+export * from './renderingOptimization';
