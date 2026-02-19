@@ -54,7 +54,34 @@ export {
   designTokens,
 } from './designSystem';
 
-// 타입 내보내기
+// 레이아웃 컴포넌트
+export {
+  // 헤더
+  createHeaderConfig,
+
+  // 사이드바
+  createSidebarConfig,
+  getSidebarState,
+
+  // 메인 콘텐츠
+  createMainContentConfig,
+  calculateContentWidth,
+
+  // 푸터
+  createFooterConfig,
+
+  // 페이지 레이아웃
+  createPageLayoutConfig,
+  getLayoutStyles,
+
+  // 그리드
+  createGridConfig,
+
+  // 컨테이너
+  createContainerConfig,
+} from './layout';
+
+// 디자인 시스템 타입 내보내기
 export type {
   Colors,
   Typography,
@@ -70,3 +97,34 @@ export type {
   A11y,
   DesignTokens,
 } from './designSystem';
+
+// 레이아웃 타입 내보내기
+export type {
+  NavItem,
+  LogoConfig,
+  UserConfig,
+  LinkConfig,
+  ResponsivePadding,
+  ResponsiveColumns,
+  ResponsiveBreakpoints,
+  HeaderConfig,
+  HeaderOptions,
+  SidebarConfig,
+  SidebarOptions,
+  SidebarState,
+  SidebarStateOptions,
+  MainContentConfig,
+  MainContentOptions,
+  ContentWidthOptions,
+  FooterConfig,
+  FooterOptions,
+  PageLayoutConfig,
+  PageLayoutOptions,
+  LayoutStyles,
+  LayoutStylesOptions,
+  GridConfig,
+  GridOptions,
+  ContainerSize,
+  ContainerConfig,
+  ContainerOptions,
+} from './layout';
