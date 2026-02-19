@@ -63,3 +63,21 @@ export {
   // Progress service factory
   createProgressService,
 } from './progressService';
+
+export {
+  // Evaluation types
+  type EvaluationCriterion,
+  type SelfEvaluationInput,
+  type SelfEvaluation,
+  type ChecklistEvaluationInput,
+  type ChecklistEvaluation,
+  type CombinedEvaluationInput,
+  type CombinedEvaluation,
+  type EvaluationGrade,
+  type EvaluationScore,
+  type EvaluationResult,
+  type ChecklistFeedback,
+  type EvaluationService,
+  // Evaluation service factory
+  createEvaluationService,
+} from './evaluationService';
