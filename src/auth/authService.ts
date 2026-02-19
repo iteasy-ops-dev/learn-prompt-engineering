@@ -193,6 +193,62 @@ export class AuthService {
   }
 
   /**
+   * 현재 세션 반환
+   * @returns 현재 세션 또는 null
+   */
+  getCurrentSession(): Session | null {
+    return this.currentSession;
+  }
+
+  /**
+   * 세션 유효성 검사
+   * 세션이 존재하고 만료되지 않았는지 확인
+   * @returns 세션이 유효한지 여부
+   */
+  validateSession(): boolean {
+    if (!this.currentSession) {
+      return false;
+    }
+    return !isSessionExpired(this.currentSession);
+  }
+
+  /**
+   * 세션 갱신
+   * 현재 세션의 만료 시간을 연장 (24시간 추가)
+   * @returns 갱신 성공 여부
+   */
+  refreshSession(): boolean {
+    if (!this.currentSession || !this.currentUser) {
+      return false;
+    }
+
+    // 새로운 만료 시간 계산
+    const now = new Date();
+    this.currentSession = {
+      ...this.currentSession,
+      expiresAt: calculateSessionExpiry(now),
+    };
+
+    // localStorage에 갱신된 세션 저장
+    this.persistCurrentState();
+
+    return true;
+  }
+
+  /**
+   * 세션 남은 시간 반환 (밀리초)
+   * @returns 남은 시간 (ms), 세션이 없거나 만료되었으면 0
+   */
+  getSessionRemainingTime(): number {
+    if (!this.currentSession) {
+      return 0;
+    }
+
+    const remaining = this.currentSession.expiresAt.getTime() - Date.now();
+    return remaining > 0 ? remaining : 0;
+  }
+
+  /**
    * localStorage에서 세션 복원
    */
   private restoreSession(): void {

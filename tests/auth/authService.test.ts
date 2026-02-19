@@ -203,6 +203,78 @@ describe('AuthService', () => {
     });
   });
 
+  describe('세션 관리', () => {
+    it('getCurrentSession으로 현재 세션을 가져올 수 있어야 함', async () => {
+      const { AuthService } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      // 로그인 전에는 null
+      expect(authService.getCurrentSession()).toBeNull();
+
+      await authService.login('testuser');
+
+      const session = authService.getCurrentSession();
+      expect(session).toBeDefined();
+      expect(session?.userId).toBeTruthy();
+      expect(session?.createdAt).toBeInstanceOf(Date);
+      expect(session?.expiresAt).toBeInstanceOf(Date);
+    });
+
+    it('validateSession으로 세션 유효성을 검사할 수 있어야 함', async () => {
+      const { AuthService } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      // 로그인 전에는 false
+      expect(authService.validateSession()).toBe(false);
+
+      await authService.login('testuser');
+
+      // 로그인 후에는 true
+      expect(authService.validateSession()).toBe(true);
+    });
+
+    it('refreshSession으로 세션을 갱신할 수 있어야 함', async () => {
+      const { AuthService } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      await authService.login('testuser');
+      const originalSession = authService.getCurrentSession();
+      const originalExpiry = originalSession?.expiresAt.getTime();
+
+      // 약간의 시간 경과
+      await new Promise(resolve => setTimeout(resolve, 10));
+
+      // 세션 갱신
+      const refreshed = authService.refreshSession();
+
+      expect(refreshed).toBe(true);
+      const newSession = authService.getCurrentSession();
+      expect(newSession?.expiresAt.getTime()).toBeGreaterThan(originalExpiry!);
+    });
+
+    it('로그인하지 않은 상태에서 refreshSession은 false를 반환해야 함', async () => {
+      const { AuthService } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      expect(authService.refreshSession()).toBe(false);
+    });
+
+    it('getSessionRemainingTime으로 남은 세션 시간을 확인할 수 있어야 함', async () => {
+      const { AuthService } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      // 로그인 전에는 0
+      expect(authService.getSessionRemainingTime()).toBe(0);
+
+      await authService.login('testuser');
+
+      // 로그인 후에는 양수 (약 24시간 - 약간의 처리 시간)
+      const remaining = authService.getSessionRemainingTime();
+      expect(remaining).toBeGreaterThan(0);
+      expect(remaining).toBeLessThanOrEqual(24 * 60 * 60 * 1000); // 24시간 이하
+    });
+  });
+
   describe('세션 복원', () => {
     it('유효한 세션이 있으면 AuthService 생성 시 자동으로 복원해야 함', async () => {
       const { AuthService, STORAGE_KEYS } = await import('../../src/auth/authService');
