@@ -61,3 +61,15 @@ export {
   type ErrorDetails,
   type HandleErrorResult,
 } from './errorHandling';
+
+// 응답 캐싱
+export {
+  createResponseCache,
+  generateCacheKey,
+  isCacheEntryValid,
+  type CacheConfig,
+  type CacheEntry,
+  type CachedResponse,
+  type CacheStats,
+  type ResponseCache,
+} from './responseCache';
