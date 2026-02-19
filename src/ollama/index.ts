@@ -1,0 +1,28 @@
+/**
+ * Ollama API 모듈 엔트리 포인트
+ * @spec specs/02-ollama-api.md
+ */
+
+export {
+  // 상수
+  OLLAMA_DEFAULT_CONFIG,
+  OLLAMA_ERROR_MESSAGES,
+  // 인터페이스
+  type GenerateOptions,
+  type GenerateRequest,
+  type GenerateResponse,
+  type ModelInfo,
+  type ModelsListResponse,
+  type OllamaClient,
+  type OllamaClientConfig,
+  type OnTokenCallback,
+  type OnCompleteCallback,
+  // Enum
+  OllamaErrorCode,
+  // 클래스
+  OllamaError,
+  // 타입 가드
+  isGenerateRequest,
+  isGenerateResponse,
+  isOllamaErrorCode,
+} from './types';
