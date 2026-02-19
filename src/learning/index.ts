@@ -16,3 +16,7 @@ export type {
   CreateLearningRecordInput,
   UpdateLearningRecordInput,
 } from './types';
+
+export { createInMemoryRepository } from './repository';
+
+export type { LearningRecordRepository } from './repository';
