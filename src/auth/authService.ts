@@ -164,6 +164,19 @@ export class AuthService {
   }
 
   /**
+   * 로그아웃
+   * 세션을 삭제하고 인증 상태를 초기화
+   */
+  async logout(): Promise<void> {
+    // 현재 상태 초기화
+    this.currentUser = null;
+    this.currentSession = null;
+
+    // localStorage에서 세션 삭제
+    this.clearStoredSession();
+  }
+
+  /**
    * 현재 로그인한 사용자 반환
    * @returns 현재 사용자 또는 null
    */

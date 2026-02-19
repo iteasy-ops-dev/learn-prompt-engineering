@@ -145,6 +145,64 @@ describe('AuthService', () => {
     });
   });
 
+  describe('logout', () => {
+    it('로그아웃 시 세션이 삭제되어야 함', async () => {
+      const { AuthService, STORAGE_KEYS } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      // 먼저 로그인
+      await authService.login('testuser');
+      expect(authService.isAuthenticated()).toBe(true);
+
+      // 로그아웃
+      await authService.logout();
+
+      expect(authService.isAuthenticated()).toBe(false);
+      expect(authService.getCurrentUser()).toBeNull();
+    });
+
+    it('로그아웃 시 localStorage에서 세션이 제거되어야 함', async () => {
+      const { AuthService, STORAGE_KEYS } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      await authService.login('testuser');
+
+      // 세션이 저장되었는지 확인
+      expect(localStorageMock.getItem(STORAGE_KEYS.SESSION)).toBeTruthy();
+      expect(localStorageMock.getItem(STORAGE_KEYS.USER)).toBeTruthy();
+
+      await authService.logout();
+
+      // 세션이 제거되었는지 확인
+      expect(localStorageMock.getItem(STORAGE_KEYS.SESSION)).toBeNull();
+      expect(localStorageMock.getItem(STORAGE_KEYS.USER)).toBeNull();
+    });
+
+    it('로그인하지 않은 상태에서 로그아웃해도 에러가 발생하지 않아야 함', async () => {
+      const { AuthService } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      expect(authService.isAuthenticated()).toBe(false);
+
+      // 로그인하지 않은 상태에서 로그아웃 - 에러 없이 처리
+      await expect(authService.logout()).resolves.toBeUndefined();
+    });
+
+    it('로그아웃 후 다시 로그인할 수 있어야 함', async () => {
+      const { AuthService } = await import('../../src/auth/authService');
+      const authService = new AuthService();
+
+      await authService.login('testuser');
+      await authService.logout();
+
+      // 다시 로그인
+      const user = await authService.login('testuser');
+
+      expect(authService.isAuthenticated()).toBe(true);
+      expect(user.username).toBe('testuser');
+    });
+  });
+
   describe('세션 복원', () => {
     it('유효한 세션이 있으면 AuthService 생성 시 자동으로 복원해야 함', async () => {
       const { AuthService, STORAGE_KEYS } = await import('../../src/auth/authService');
