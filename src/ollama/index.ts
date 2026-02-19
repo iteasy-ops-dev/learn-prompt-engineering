@@ -26,3 +26,14 @@ export {
   isGenerateResponse,
   isOllamaErrorCode,
 } from './types';
+
+// 연결 유틸리티
+export {
+  checkOllamaConnection,
+  listOllamaModels,
+  createConnectionChecker,
+  type ConnectionStatus,
+  type ConnectionCheckOptions,
+  type ConnectionCheckResult,
+  type ConnectionChecker,
+} from './connectionUtils';
