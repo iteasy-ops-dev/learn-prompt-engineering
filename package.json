@@ -8,12 +8,18 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:prod": "tsc -p tsconfig.build.json && vite build --config vite.config.production.ts",
+    "build:analyze": "vite build --config vite.config.production.ts --mode analyze",
     "preview": "vite preview",
+    "preview:prod": "vite preview --config vite.config.production.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint src --ext .ts,.tsx",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "typecheck:build": "tsc -p tsconfig.build.json --noEmit",
+    "clean": "rm -rf dist node_modules/.vite",
+    "prebuild:prod": "npm run clean"
   },
   "keywords": [
     "prompt-engineering",
