@@ -56,7 +56,7 @@
 - [x] 조회(Read) 기능 구현 (단일/목록)
 - [x] 수정(Update) 기능 구현
 - [x] 삭제(Delete) 기능 구현
-- [ ] 데이터 저장소 구현 (localStorage/IndexedDB)
+- [x] 데이터 저장소 구현 (localStorage/IndexedDB)
 - [ ] CRUD 테스트 작성
 
 ### 2.4 프롬프트 학습 모듈
@@ -117,10 +117,10 @@
 | Phase | Tasks | Completed | Progress |
 |-------|-------|-----------|----------|
 | Phase 1 | 10 | 10 | 100% |
-| Phase 2 | 31 | 17 | 55% |
+| Phase 2 | 31 | 18 | 58% |
 | Phase 3 | 7 | 0 | 0% |
 | Phase 4 | 3 | 0 | 0% |
-| **Total** | **51** | **27** | **53%** |
+| **Total** | **51** | **28** | **55%** |
 
 ---
 

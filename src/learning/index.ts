@@ -20,3 +20,7 @@ export type {
 export { createInMemoryRepository } from './repository';
 
 export type { LearningRecordRepository } from './repository';
+
+export { createLocalStorageRepository } from './localStorageRepository';
+
+export type { StorageInterface } from './localStorageRepository';
