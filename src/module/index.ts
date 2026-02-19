@@ -29,3 +29,27 @@ export {
   createExerciseId,
   createProgressId,
 } from './types';
+
+export {
+  // Template types
+  type TemplateVariable,
+  type PromptTemplate,
+  type TemplateSegment,
+  type ParsedTemplate,
+  type TemplateValidationResult,
+  type FillTemplateOptions,
+  type CreatePromptTemplateInput,
+  type ExtractVariablesOptions,
+  // Template error
+  TemplateValidationError,
+  // Template functions
+  isValidVariableName,
+  createTemplateId,
+  createPromptTemplate,
+  extractVariables,
+  parseTemplate,
+  fillTemplate,
+  validateTemplate,
+  validateVariableValue,
+  generateExamplePrompt,
+} from './templateSystem';
