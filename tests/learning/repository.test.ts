@@ -719,6 +719,260 @@ describe('LearningRecordRepository', () => {
     });
   });
 
+  describe('update', () => {
+    it('기록을 수정하면 updatedAt이 갱신된다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트 프롬프트',
+        response: '테스트 응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: ['tag1'],
+      };
+      const created = await repository.create(input);
+      const originalUpdatedAt = created.updatedAt;
+
+      // 약간의 시간 지연
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      // When
+      const updated = await repository.update(created.id, {
+        notes: '새 메모',
+      });
+
+      // Then
+      expect(updated.updatedAt.getTime()).toBeGreaterThan(
+        originalUpdatedAt.getTime()
+      );
+      expect(updated.notes).toBe('새 메모');
+    });
+
+    it('rating을 수정할 수 있다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      };
+      const created = await repository.create(input);
+
+      // When
+      const updated = await repository.update(created.id, {
+        rating: 5,
+      });
+
+      // Then
+      expect(updated.rating).toBe(5);
+    });
+
+    it('notes를 수정할 수 있다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+        notes: '원래 메모',
+      };
+      const created = await repository.create(input);
+
+      // When
+      const updated = await repository.update(created.id, {
+        notes: '수정된 메모',
+      });
+
+      // Then
+      expect(updated.notes).toBe('수정된 메모');
+    });
+
+    it('tags를 수정할 수 있다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: ['tag1'],
+      };
+      const created = await repository.create(input);
+
+      // When
+      const updated = await repository.update(created.id, {
+        tags: ['tag1', 'tag2', 'tag3'],
+      });
+
+      // Then
+      expect(updated.tags).toEqual(['tag1', 'tag2', 'tag3']);
+    });
+
+    it('여러 필드를 한번에 수정할 수 있다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      };
+      const created = await repository.create(input);
+
+      // When
+      const updated = await repository.update(created.id, {
+        rating: 4,
+        notes: '좋은 프롬프트',
+        tags: ['학습', '중요'],
+      });
+
+      // Then
+      expect(updated.rating).toBe(4);
+      expect(updated.notes).toBe('좋은 프롬프트');
+      expect(updated.tags).toEqual(['학습', '중요']);
+    });
+
+    it('존재하지 않는 ID를 수정하려 하면 에러가 발생한다', async () => {
+      // When & Then
+      await expect(
+        repository.update('non-existent-id', { notes: '메모' })
+      ).rejects.toThrow('Record not found');
+    });
+
+    it('잘못된 rating(범위 초과)으로 수정 시 에러가 발생한다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      };
+      const created = await repository.create(input);
+
+      // When & Then
+      await expect(
+        repository.update(created.id, { rating: 6 })
+      ).rejects.toThrow('Rating must be between 1 and 5');
+    });
+
+    it('rating을 0으로 수정 시 에러가 발생한다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+        rating: 3,
+      };
+      const created = await repository.create(input);
+
+      // When & Then
+      await expect(
+        repository.update(created.id, { rating: 0 })
+      ).rejects.toThrow('Rating must be between 1 and 5');
+    });
+
+    it('수정해도 id, userId, createdAt은 변경되지 않는다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      };
+      const created = await repository.create(input);
+
+      // When
+      const updated = await repository.update(created.id, {
+        notes: '새 메모',
+      });
+
+      // Then
+      expect(updated.id).toBe(created.id);
+      expect(updated.userId).toBe(created.userId);
+      expect(updated.createdAt.getTime()).toBe(created.createdAt.getTime());
+    });
+
+    it('prompt를 수정할 수 있다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '원래 프롬프트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      };
+      const created = await repository.create(input);
+
+      // When
+      const updated = await repository.update(created.id, {
+        prompt: '수정된 프롬프트',
+      });
+
+      // Then
+      expect(updated.prompt).toBe('수정된 프롬프트');
+    });
+
+    it('category를 수정할 수 있다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      };
+      const created = await repository.create(input);
+
+      // When
+      const updated = await repository.update(created.id, {
+        category: LearningCategory.COT,
+      });
+
+      // Then
+      expect(updated.category).toBe(LearningCategory.COT);
+    });
+
+    it('수정 후 findById로 조회하면 수정된 데이터를 반환한다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      };
+      const created = await repository.create(input);
+
+      // When
+      await repository.update(created.id, {
+        rating: 5,
+        notes: '수정된 메모',
+      });
+
+      const found = await repository.findById(created.id);
+
+      // Then
+      expect(found).not.toBeNull();
+      expect(found!.rating).toBe(5);
+      expect(found!.notes).toBe('수정된 메모');
+    });
+  });
+
   describe('count', () => {
     it('사용자의 학습 기록 수를 반환한다', async () => {
       // Given
