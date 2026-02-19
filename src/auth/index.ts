@@ -11,3 +11,5 @@ export {
   isSessionExpired,
   calculateSessionExpiry,
 } from './types';
+
+export { AuthService, STORAGE_KEYS } from './authService';
