@@ -57,7 +57,7 @@
 - [x] 수정(Update) 기능 구현
 - [x] 삭제(Delete) 기능 구현
 - [x] 데이터 저장소 구현 (localStorage/IndexedDB)
-- [ ] CRUD 테스트 작성
+- [x] CRUD 테스트 작성
 
 ### 2.4 프롬프트 학습 모듈
 **Spec**: `specs/04-learning-module.md`
@@ -117,10 +117,10 @@
 | Phase | Tasks | Completed | Progress |
 |-------|-------|-----------|----------|
 | Phase 1 | 10 | 10 | 100% |
-| Phase 2 | 31 | 18 | 58% |
+| Phase 2 | 31 | 19 | 61% |
 | Phase 3 | 7 | 0 | 0% |
 | Phase 4 | 3 | 0 | 0% |
-| **Total** | **51** | **28** | **55%** |
+| **Total** | **51** | **29** | **57%** |
 
 ---
 
