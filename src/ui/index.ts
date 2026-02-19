@@ -1,0 +1,72 @@
+/**
+ * UI 모듈 - 디자인 시스템 및 컴포넌트
+ *
+ * @module ui
+ */
+
+// 디자인 시스템
+export {
+  // 색상
+  colors,
+  primaryColors,
+  statusColors,
+  neutralColors,
+  backgroundColors,
+
+  // 타이포그래피
+  typography,
+  fontFamily,
+  fontSize,
+  lineHeight,
+  fontWeight,
+
+  // 간격
+  spacing,
+
+  // 브레이크포인트
+  breakpoints,
+
+  // 트랜지션
+  transitions,
+
+  // 그림자
+  shadows,
+
+  // 테두리 반경
+  borderRadius,
+
+  // 레이아웃
+  layout,
+
+  // 컴포넌트 기본값
+  componentDefaults,
+
+  // 접근성
+  focusRing,
+  a11y,
+
+  // 유틸리티 함수
+  getCssVariable,
+  generateCssVariables,
+  getResponsiveValue,
+
+  // 전체 토큰
+  designTokens,
+} from './designSystem';
+
+// 타입 내보내기
+export type {
+  Colors,
+  Typography,
+  Spacing,
+  Breakpoints,
+  BreakpointKey,
+  Transitions,
+  Shadows,
+  BorderRadius,
+  Layout,
+  ComponentDefaults,
+  FocusRing,
+  A11y,
+  DesignTokens,
+} from './designSystem';
