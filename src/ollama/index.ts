@@ -43,3 +43,21 @@ export {
   createOllamaClient,
   type OllamaClientInstance,
 } from './ollamaClient';
+
+// 에러 핸들링 유틸리티
+export {
+  toOllamaError,
+  getErrorDetails,
+  formatErrorMessage,
+  isRetryableError,
+  isUserInputError,
+  isConnectionError,
+  isModelError,
+  getErrorTitle,
+  getUserFriendlyMessage,
+  handleError,
+  tryCatch,
+  type ErrorRecoveryAction,
+  type ErrorDetails,
+  type HandleErrorResult,
+} from './errorHandling';
