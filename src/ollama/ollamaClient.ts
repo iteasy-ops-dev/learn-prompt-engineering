@@ -291,19 +291,154 @@ export function createOllamaClient(
   };
 
   /**
-   * 텍스트 생성 (스트리밍 응답)
-   * 다음 작업에서 구현 예정
+   * 스트리밍 텍스트 생성 (단일 시도)
+   */
+  const generateStreamOnce = async (
+    request: GenerateRequest,
+    onToken: OnTokenCallback,
+    onComplete: OnCompleteCallback
+  ): Promise<void> => {
+    // 새 AbortController 생성
+    wasExplicitlyAborted = false;
+    const { controller, cleanup } = createTimeoutController(
+      resolvedConfig.responseTimeoutMs
+    );
+    currentAbortController = controller;
+
+    try {
+      const response = await fetch(`${resolvedConfig.baseUrl}/api/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...request,
+          stream: true, // 스트리밍 모드
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw httpStatusToOllamaError(response.status, response.statusText);
+      }
+
+      // 응답 body가 없는 경우
+      if (!response.body) {
+        throw new OllamaError(
+          OllamaErrorCode.SERVER_ERROR,
+          'No response body received'
+        );
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      // 누적 응답 텍스트
+      let fullResponse = '';
+      // 마지막 응답 객체 (메타데이터 포함)
+      let lastChunk: GenerateResponse | null = null;
+      // 버퍼 (줄 단위 파싱용)
+      let buffer = '';
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+
+          if (done) {
+            break;
+          }
+
+          // 바이트 스트림을 문자열로 변환
+          buffer += decoder.decode(value, { stream: true });
+
+          // 줄 단위로 파싱 (각 줄은 JSON 객체)
+          const lines = buffer.split('\n');
+          // 마지막 줄은 불완전할 수 있으므로 버퍼에 보관
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmedLine = line.trim();
+            if (!trimmedLine) continue;
+
+            try {
+              const chunk = JSON.parse(trimmedLine) as GenerateResponse;
+
+              // 토큰 콜백 호출
+              if (chunk.response !== undefined) {
+                onToken(chunk.response);
+                fullResponse += chunk.response;
+              }
+
+              lastChunk = chunk;
+
+              // 완료 시 종료
+              if (chunk.done) {
+                break;
+              }
+            } catch {
+              // JSON 파싱 실패 - 잘못된 줄 무시하고 계속 진행
+              continue;
+            }
+          }
+        }
+      } finally {
+        reader.releaseLock();
+      }
+
+      // 완료 콜백 호출
+      const completeResponse: GenerateResponse = {
+        model: lastChunk?.model || request.model,
+        response: fullResponse,
+        done: true,
+        context: lastChunk?.context,
+        total_duration: lastChunk?.total_duration,
+        load_duration: lastChunk?.load_duration,
+        eval_count: lastChunk?.eval_count,
+        eval_duration: lastChunk?.eval_duration,
+      };
+
+      onComplete(completeResponse);
+    } catch (error) {
+      throw toOllamaError(error, wasExplicitlyAborted);
+    } finally {
+      cleanup();
+      currentAbortController = null;
+    }
+  };
+
+  /**
+   * 텍스트 생성 (스트리밍 응답) - 재시도 로직 포함
    */
   const generateStream = async (
-    _request: GenerateRequest,
-    _onToken: OnTokenCallback,
-    _onComplete: OnCompleteCallback
+    request: GenerateRequest,
+    onToken: OnTokenCallback,
+    onComplete: OnCompleteCallback
   ): Promise<void> => {
-    // TODO: 스트리밍 응답 처리 구현 (다음 작업)
-    throw new OllamaError(
-      OllamaErrorCode.INVALID_REQUEST,
-      'Streaming is not yet implemented'
-    );
+    let lastError: OllamaError | null = null;
+    const maxAttempts = resolvedConfig.maxRetries + 1;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        return await generateStreamOnce(request, onToken, onComplete);
+      } catch (error) {
+        lastError =
+          error instanceof OllamaError
+            ? error
+            : toOllamaError(error, wasExplicitlyAborted);
+
+        // 재시도 불가능한 에러면 즉시 throw
+        if (!isRetryableError(lastError)) {
+          throw lastError;
+        }
+
+        // 마지막 시도가 아니면 잠시 대기 후 재시도
+        if (attempt < maxAttempts - 1) {
+          // 지수 백오프: 100ms, 200ms, 400ms...
+          await delay(100 * Math.pow(2, attempt));
+        }
+      }
+    }
+
+    // 모든 재시도 실패
+    throw lastError!;
   };
 
   /**
