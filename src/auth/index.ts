@@ -13,3 +13,18 @@ export {
 } from './types';
 
 export { AuthService, STORAGE_KEYS } from './authService';
+
+export type {
+  AuthResult,
+  ProtectedResult,
+  AuthStateChangeCallback,
+  AuthContext,
+  AuthObserver,
+} from './authMiddleware';
+export {
+  requireAuth,
+  withAuth,
+  withAuthAsync,
+  createAuthObserver,
+  getAuthContext,
+} from './authMiddleware';
