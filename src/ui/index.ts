@@ -259,3 +259,54 @@ export type {
   ToastManagerState,
   ToastStyleClasses,
 } from './toast';
+
+// 접근성 검증 유틸리티
+export {
+  // 색상 대비
+  hexToRgb,
+  calculateRelativeLuminance,
+  calculateContrastRatio,
+  validateColorContrast,
+  WCAG_AA_NORMAL_TEXT_CONTRAST,
+  WCAG_AA_LARGE_TEXT_CONTRAST,
+  WCAG_AAA_NORMAL_TEXT_CONTRAST,
+  WCAG_AAA_LARGE_TEXT_CONTRAST,
+  // ARIA 검증
+  isValidAriaRole,
+  isValidAriaLive,
+  validateAriaAttributes,
+  VALID_ARIA_ROLES,
+  VALID_ARIA_LIVE_VALUES,
+  // 터치 타겟
+  validateTouchTargetSize,
+  MINIMUM_TOUCH_TARGET_SIZE,
+  // 포커스
+  createFocusIndicatorStyle,
+  isFocusableElement,
+  DEFAULT_FOCUS_INDICATOR,
+  // 폼 접근성
+  createFormFieldAriaProps,
+  createFormLabelProps,
+  // 종합 검증
+  validateComponentA11y,
+  // 헬퍼
+  getScreenReaderOnlyStyle,
+  getSkipLinkStyle,
+  prefersReducedMotion,
+  prefersDarkMode,
+} from './a11y';
+
+// 접근성 타입 내보내기
+export type {
+  A11yValidationResult,
+  A11yError,
+  A11yWarning,
+  A11yCheck,
+  A11yErrorCode,
+  ContrastResult,
+  AriaValidationResult,
+  TouchTargetResult,
+  FocusIndicatorConfig,
+  FormFieldA11yConfig,
+  ComponentA11yConfig,
+} from './a11y';
