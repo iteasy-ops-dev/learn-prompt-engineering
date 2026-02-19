@@ -53,3 +53,13 @@ export {
   validateVariableValue,
   generateExamplePrompt,
 } from './templateSystem';
+
+export {
+  // Progress service types
+  type StorageInterface,
+  type AttemptInput,
+  type UserStatistics,
+  type ProgressService,
+  // Progress service factory
+  createProgressService,
+} from './progressService';
