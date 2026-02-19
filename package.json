@@ -19,7 +19,10 @@
     "typecheck": "tsc --noEmit",
     "typecheck:build": "tsc -p tsconfig.build.json --noEmit",
     "clean": "rm -rf dist node_modules/.vite",
-    "prebuild:prod": "npm run clean"
+    "prebuild:prod": "npm run clean",
+    "deploy": "bash scripts/deploy.sh",
+    "deploy:preview": "bash scripts/deploy.sh --preview",
+    "deploy:clean": "bash scripts/deploy.sh --clean"
   },
   "keywords": [
     "prompt-engineering",
