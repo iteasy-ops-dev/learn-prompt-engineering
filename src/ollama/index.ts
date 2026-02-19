@@ -37,3 +37,9 @@ export {
   type ConnectionCheckResult,
   type ConnectionChecker,
 } from './connectionUtils';
+
+// Ollama 클라이언트
+export {
+  createOllamaClient,
+  type OllamaClientInstance,
+} from './ollamaClient';
