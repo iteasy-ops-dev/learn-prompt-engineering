@@ -368,3 +368,56 @@ export type {
   ErrorLogEntry,
   ResetOptions,
 } from './errorBoundary';
+
+// 로딩 상태 처리 컴포넌트
+export {
+  // 설정
+  createLoadingConfig,
+  DEFAULT_LOADING_CONFIG,
+
+  // 상태 관리
+  createLoadingState,
+  updateLoadingState,
+  startLoading,
+  stopLoading,
+  setLoadingProgress,
+  setLoadingError,
+  clearLoadingError,
+
+  // 유틸리티
+  calculateDelayedVisibility,
+  getLoadingMessage,
+  estimateRemainingTime,
+  formatRemainingTime,
+  canShowLoading,
+  getDefaultMessageForType,
+  getLoadingStatusSummary,
+
+  // 스타일
+  getLoadingStyleClasses,
+  getSpinnerStyle,
+  getLoadingProgressBarStyle,
+  getSkeletonStyle,
+  getLoadingProgressTrackStyle,
+  getStreamingIndicatorStyle,
+  getLoadingKeyframes,
+
+  // 접근성
+  getLoadingAriaLabel,
+  getLoadingAriaLive,
+  getLoadingAriaValueNow,
+  getLoadingAriaProps,
+} from './loading';
+
+// 로딩 타입 내보내기
+export type {
+  LoadingType,
+  LoadingSize,
+  LoadingConfig,
+  LoadingConfigOptions,
+  LoadingState,
+  LoadingStateOptions,
+  LoadingStateUpdate,
+  LoadingStyleClasses,
+  LoadingEventHandlers,
+} from './loading';
