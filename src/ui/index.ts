@@ -310,3 +310,61 @@ export type {
   FormFieldA11yConfig,
   ComponentA11yConfig,
 } from './a11y';
+
+// 에러 바운더리
+export {
+  // 설정
+  createErrorBoundaryConfig,
+  createFallbackUIConfig,
+  // 상태 관리
+  createErrorBoundaryState,
+  captureError,
+  resetError,
+  dismissError,
+  // 에러 정보
+  createErrorInfo,
+  // 분류
+  classifyError,
+  getErrorSeverity,
+  determineRecoveryStrategy,
+  // 복구
+  isRecoverable,
+  shouldRetry,
+  shouldReportError,
+  getRecoveryActions,
+  // UI
+  getFallbackUIConfig,
+  getErrorTitle,
+  getErrorDescription,
+  // 로깅
+  createErrorLogEntry,
+  getErrorHistory,
+  clearErrorHistory,
+  formatErrorForLogging,
+  formatErrorStack,
+  // 접근성
+  getErrorAriaLabel,
+  getErrorAriaLive,
+  // 스타일
+  getErrorContainerStyle,
+  getErrorTitleStyle,
+  getErrorDescriptionStyle,
+  getRecoveryButtonStyle,
+} from './errorBoundary';
+
+// 에러 바운더리 타입 내보내기
+export type {
+  ErrorSeverity,
+  ErrorType,
+  ErrorRecoveryStrategy,
+  ErrorInfo,
+  ErrorClassification,
+  RecoveryAction,
+  ErrorBoundaryConfig,
+  ErrorBoundaryConfigOptions,
+  ErrorBoundaryState,
+  FallbackUIConfig,
+  FallbackUIConfigOptions,
+  ErrorLogEntry,
+  ResetOptions,
+} from './errorBoundary';
