@@ -128,3 +128,34 @@ export type {
   ContainerConfig,
   ContainerOptions,
 } from './layout';
+
+// 프롬프트 입력 컴포넌트
+export {
+  createPromptInputConfig,
+  createPromptInputState,
+  updatePromptInputState,
+  getCharacterCount,
+  validatePromptInput,
+  getSubmitShortcutLabel,
+  detectPlatform,
+  getPromptInputAriaLabel,
+  getPromptInputAriaDescribedBy,
+  getPromptInputStyleClasses,
+  isSubmitShortcut,
+  formatCharacterCount,
+  calculateTextareaHeight,
+} from './promptInput';
+
+// 프롬프트 입력 타입 내보내기
+export type {
+  PromptInputConfig,
+  PromptInputConfigOptions,
+  PromptInputState,
+  PromptInputStateOptions,
+  PromptInputStateUpdate,
+  CharacterCountInfo,
+  PromptInputValidation,
+  PlatformType,
+  PromptInputStyleClasses,
+  PromptInputEventHandlers,
+} from './promptInput';
