@@ -222,3 +222,40 @@ export type {
   ProgressLabelOptions,
   ProgressStyleClasses,
 } from './progress';
+
+// 피드백/알림 (Toast) 컴포넌트
+export {
+  createToastConfig,
+  createToastState,
+  updateToastState,
+  createToastManager,
+  addToast,
+  removeToast,
+  clearAllToasts,
+  getToastAriaLabel,
+  getToastAriaLive,
+  getToastStyleClasses,
+  getToastIconName,
+  getToastColor,
+  getToastPosition,
+  isToastVisible,
+  shouldAutoHide,
+  calculateAutoHideDuration,
+  getToastContainerStyle,
+  getToastItemStyle,
+} from './toast';
+
+// Toast 타입 내보내기
+export type {
+  ToastType,
+  ToastPosition,
+  ToastStackDirection,
+  ToastAction,
+  ToastConfig,
+  ToastConfigOptions,
+  ToastState,
+  ToastStateOptions,
+  ToastStateUpdate,
+  ToastManagerState,
+  ToastStyleClasses,
+} from './toast';
