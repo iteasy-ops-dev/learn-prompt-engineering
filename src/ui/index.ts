@@ -192,3 +192,33 @@ export type {
   ResponseDisplayStyleClasses,
   ResponseDisplayEventHandlers,
 } from './responseDisplay';
+
+// 진행률 컴포넌트
+export {
+  createProgressConfig,
+  createProgressState,
+  updateProgressState,
+  calculatePercentage,
+  getProgressAriaLabel,
+  getProgressAriaDescribedBy,
+  getProgressStyleClasses,
+  formatProgressLabel,
+  getProgressStatusMessage,
+  getProgressColor,
+  getProgressBarStyle,
+  getProgressTrackStyle,
+} from './progress';
+
+// 진행률 타입 내보내기
+export type {
+  ProgressStatus,
+  ProgressVariant,
+  ProgressSize,
+  ProgressConfig,
+  ProgressConfigOptions,
+  ProgressState,
+  ProgressStateOptions,
+  ProgressStateUpdate,
+  ProgressLabelOptions,
+  ProgressStyleClasses,
+} from './progress';
