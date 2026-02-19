@@ -200,4 +200,581 @@ describe('LearningRecordRepository', () => {
       );
     });
   });
+
+  describe('findById', () => {
+    it('존재하는 ID로 조회하면 해당 기록을 반환한다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트 프롬프트',
+        response: '테스트 응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: ['test'],
+      };
+      const created = await repository.create(input);
+
+      // When
+      const result = await repository.findById(created.id);
+
+      // Then
+      expect(result).not.toBeNull();
+      expect(result!.id).toBe(created.id);
+      expect(result!.prompt).toBe(input.prompt);
+      expect(result!.userId).toBe(input.userId);
+    });
+
+    it('존재하지 않는 ID로 조회하면 null을 반환한다', async () => {
+      // When
+      const result = await repository.findById('non-existent-id');
+
+      // Then
+      expect(result).toBeNull();
+    });
+
+    it('반환된 기록은 원본과 다른 참조이다 (복사본)', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: ['tag1'],
+      };
+      const created = await repository.create(input);
+
+      // When
+      const result1 = await repository.findById(created.id);
+      const result2 = await repository.findById(created.id);
+
+      // Then
+      expect(result1).not.toBe(result2); // 다른 참조
+      expect(result1).toEqual(result2); // 같은 내용
+    });
+  });
+
+  describe('findByUserId', () => {
+    it('사용자의 모든 학습 기록을 조회한다', async () => {
+      // Given
+      const userId = 'user-123';
+      await repository.create({
+        userId,
+        prompt: '프롬프트 1',
+        response: '응답 1',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      await repository.create({
+        userId,
+        prompt: '프롬프트 2',
+        response: '응답 2',
+        model: 'mistral',
+        category: LearningCategory.COT,
+        tags: [],
+      });
+      // 다른 사용자 기록
+      await repository.create({
+        userId: 'user-456',
+        prompt: '다른 사용자',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.findByUserId(userId);
+
+      // Then
+      expect(result).toHaveLength(2);
+      expect(result.every((r) => r.userId === userId)).toBe(true);
+    });
+
+    it('기록이 없으면 빈 배열을 반환한다', async () => {
+      // When
+      const result = await repository.findByUserId('non-existent-user');
+
+      // Then
+      expect(result).toEqual([]);
+    });
+
+    it('카테고리로 필터링할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      await repository.create({
+        userId,
+        prompt: '기본 프롬프트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      await repository.create({
+        userId,
+        prompt: 'COT 프롬프트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.COT,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.findByUserId(userId, {
+        category: LearningCategory.BASIC,
+      });
+
+      // Then
+      expect(result).toHaveLength(1);
+      expect(result[0].category).toBe(LearningCategory.BASIC);
+    });
+
+    it('태그로 필터링할 수 있다 (모든 태그 포함)', async () => {
+      // Given
+      const userId = 'user-123';
+      await repository.create({
+        userId,
+        prompt: '프롬프트 1',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: ['태그1', '태그2'],
+      });
+      await repository.create({
+        userId,
+        prompt: '프롬프트 2',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: ['태그1'],
+      });
+
+      // When
+      const result = await repository.findByUserId(userId, {
+        tags: ['태그1', '태그2'],
+      });
+
+      // Then
+      expect(result).toHaveLength(1);
+      expect(result[0].prompt).toBe('프롬프트 1');
+    });
+
+    it('날짜 범위로 필터링할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      const now = new Date();
+      const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
+      await repository.create({
+        userId,
+        prompt: '오늘 프롬프트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.findByUserId(userId, {
+        startDate: yesterday,
+        endDate: tomorrow,
+      });
+
+      // Then
+      expect(result).toHaveLength(1);
+    });
+
+    it('기본 정렬은 createdAt 내림차순이다', async () => {
+      // Given
+      const userId = 'user-123';
+      const record1 = await repository.create({
+        userId,
+        prompt: '첫 번째',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // 약간의 시간 지연
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      const record2 = await repository.create({
+        userId,
+        prompt: '두 번째',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.findByUserId(userId);
+
+      // Then - 최신순 정렬
+      expect(result[0].id).toBe(record2.id);
+      expect(result[1].id).toBe(record1.id);
+    });
+
+    it('createdAt 오름차순으로 정렬할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      const record1 = await repository.create({
+        userId,
+        prompt: '첫 번째',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      const record2 = await repository.create({
+        userId,
+        prompt: '두 번째',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.findByUserId(userId, {
+        sortBy: 'createdAt',
+        sortOrder: 'asc',
+      });
+
+      // Then - 오래된순 정렬
+      expect(result[0].id).toBe(record1.id);
+      expect(result[1].id).toBe(record2.id);
+    });
+
+    it('rating으로 정렬할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      await repository.create({
+        userId,
+        prompt: '별점 3',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+        rating: 3,
+      });
+      await repository.create({
+        userId,
+        prompt: '별점 5',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+        rating: 5,
+      });
+      await repository.create({
+        userId,
+        prompt: '별점 1',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+        rating: 1,
+      });
+
+      // When
+      const result = await repository.findByUserId(userId, {
+        sortBy: 'rating',
+        sortOrder: 'desc',
+      });
+
+      // Then
+      expect(result[0].rating).toBe(5);
+      expect(result[1].rating).toBe(3);
+      expect(result[2].rating).toBe(1);
+    });
+
+    it('limit으로 반환 개수를 제한할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      for (let i = 0; i < 5; i++) {
+        await repository.create({
+          userId,
+          prompt: `프롬프트 ${i}`,
+          response: '응답',
+          model: 'llama2',
+          category: LearningCategory.BASIC,
+          tags: [],
+        });
+      }
+
+      // When
+      const result = await repository.findByUserId(userId, { limit: 3 });
+
+      // Then
+      expect(result).toHaveLength(3);
+    });
+
+    it('offset으로 결과를 건너뛸 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      const records = [];
+      for (let i = 0; i < 5; i++) {
+        const record = await repository.create({
+          userId,
+          prompt: `프롬프트 ${i}`,
+          response: '응답',
+          model: 'llama2',
+          category: LearningCategory.BASIC,
+          tags: [],
+        });
+        records.push(record);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+
+      // When
+      const result = await repository.findByUserId(userId, {
+        offset: 2,
+        sortBy: 'createdAt',
+        sortOrder: 'asc',
+      });
+
+      // Then
+      expect(result).toHaveLength(3);
+      expect(result[0].prompt).toBe('프롬프트 2');
+    });
+
+    it('limit과 offset을 조합하여 페이지네이션할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      for (let i = 0; i < 10; i++) {
+        await repository.create({
+          userId,
+          prompt: `프롬프트 ${i}`,
+          response: '응답',
+          model: 'llama2',
+          category: LearningCategory.BASIC,
+          tags: [],
+        });
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+
+      // When - 두 번째 페이지 (페이지 크기 3)
+      const result = await repository.findByUserId(userId, {
+        limit: 3,
+        offset: 3,
+        sortBy: 'createdAt',
+        sortOrder: 'asc',
+      });
+
+      // Then
+      expect(result).toHaveLength(3);
+      expect(result[0].prompt).toBe('프롬프트 3');
+      expect(result[1].prompt).toBe('프롬프트 4');
+      expect(result[2].prompt).toBe('프롬프트 5');
+    });
+  });
+
+  describe('search', () => {
+    it('프롬프트 내용으로 검색할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      await repository.create({
+        userId,
+        prompt: '오늘 날씨가 어떤가요?',
+        response: '맑습니다',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      await repository.create({
+        userId,
+        prompt: '코드 리뷰 부탁해요',
+        response: '코드가 좋습니다',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.search(userId, '날씨');
+
+      // Then
+      expect(result).toHaveLength(1);
+      expect(result[0].prompt).toContain('날씨');
+    });
+
+    it('응답 내용으로 검색할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      await repository.create({
+        userId,
+        prompt: '질문',
+        response: '파이썬은 프로그래밍 언어입니다',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      await repository.create({
+        userId,
+        prompt: '다른 질문',
+        response: '자바스크립트도 좋아요',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.search(userId, '파이썬');
+
+      // Then
+      expect(result).toHaveLength(1);
+      expect(result[0].response).toContain('파이썬');
+    });
+
+    it('메모 내용으로 검색할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      await repository.create({
+        userId,
+        prompt: '프롬프트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+        notes: '중요한 학습 포인트',
+      });
+
+      // When
+      const result = await repository.search(userId, '중요한');
+
+      // Then
+      expect(result).toHaveLength(1);
+      expect(result[0].notes).toContain('중요한');
+    });
+
+    it('대소문자 구분 없이 검색한다', async () => {
+      // Given
+      const userId = 'user-123';
+      await repository.create({
+        userId,
+        prompt: 'Hello World',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.search(userId, 'hello');
+
+      // Then
+      expect(result).toHaveLength(1);
+    });
+
+    it('다른 사용자의 기록은 검색되지 않는다', async () => {
+      // Given
+      await repository.create({
+        userId: 'user-123',
+        prompt: '내 프롬프트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      await repository.create({
+        userId: 'user-456',
+        prompt: '내 프롬프트와 같은 키워드',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.search('user-123', '프롬프트');
+
+      // Then
+      expect(result).toHaveLength(1);
+      expect(result[0].userId).toBe('user-123');
+    });
+
+    it('검색 결과가 없으면 빈 배열을 반환한다', async () => {
+      // Given
+      await repository.create({
+        userId: 'user-123',
+        prompt: '테스트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const result = await repository.search('user-123', '존재하지않는키워드');
+
+      // Then
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('count', () => {
+    it('사용자의 학습 기록 수를 반환한다', async () => {
+      // Given
+      const userId = 'user-123';
+      for (let i = 0; i < 5; i++) {
+        await repository.create({
+          userId,
+          prompt: `프롬프트 ${i}`,
+          response: '응답',
+          model: 'llama2',
+          category: LearningCategory.BASIC,
+          tags: [],
+        });
+      }
+
+      // When
+      const result = await repository.count(userId);
+
+      // Then
+      expect(result).toBe(5);
+    });
+
+    it('기록이 없으면 0을 반환한다', async () => {
+      // When
+      const result = await repository.count('non-existent-user');
+
+      // Then
+      expect(result).toBe(0);
+    });
+
+    it('다른 사용자의 기록은 카운트하지 않는다', async () => {
+      // Given
+      await repository.create({
+        userId: 'user-123',
+        prompt: '프롬프트 1',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      await repository.create({
+        userId: 'user-456',
+        prompt: '프롬프트 2',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      const count123 = await repository.count('user-123');
+      const count456 = await repository.count('user-456');
+
+      // Then
+      expect(count123).toBe(1);
+      expect(count456).toBe(1);
+    });
+  });
 });

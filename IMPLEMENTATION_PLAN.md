@@ -53,7 +53,7 @@
 
 - [x] 학습 기록 모델 정의 (LearningRecord interface)
 - [x] 생성(Create) 기능 구현
-- [ ] 조회(Read) 기능 구현 (단일/목록)
+- [x] 조회(Read) 기능 구현 (단일/목록)
 - [ ] 수정(Update) 기능 구현
 - [ ] 삭제(Delete) 기능 구현
 - [ ] 데이터 저장소 구현 (localStorage/IndexedDB)
@@ -117,10 +117,10 @@
 | Phase | Tasks | Completed | Progress |
 |-------|-------|-----------|----------|
 | Phase 1 | 10 | 10 | 100% |
-| Phase 2 | 31 | 14 | 45% |
+| Phase 2 | 31 | 15 | 48% |
 | Phase 3 | 7 | 0 | 0% |
 | Phase 4 | 3 | 0 | 0% |
-| **Total** | **51** | **24** | **47%** |
+| **Total** | **51** | **25** | **49%** |
 
 ---
 
