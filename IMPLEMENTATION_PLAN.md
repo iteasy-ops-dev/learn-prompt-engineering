@@ -51,7 +51,7 @@
 ### 2.3 학습 기록 CRUD
 **Spec**: `specs/03-crud.md`
 
-- [ ] 학습 기록 모델 정의 (LearningRecord interface)
+- [x] 학습 기록 모델 정의 (LearningRecord interface)
 - [ ] 생성(Create) 기능 구현
 - [ ] 조회(Read) 기능 구현 (단일/목록)
 - [ ] 수정(Update) 기능 구현
@@ -117,10 +117,10 @@
 | Phase | Tasks | Completed | Progress |
 |-------|-------|-----------|----------|
 | Phase 1 | 10 | 10 | 100% |
-| Phase 2 | 31 | 12 | 39% |
+| Phase 2 | 31 | 13 | 42% |
 | Phase 3 | 7 | 0 | 0% |
 | Phase 4 | 3 | 0 | 0% |
-| **Total** | **51** | **22** | **43%** |
+| **Total** | **51** | **23** | **45%** |
 
 ---
 
