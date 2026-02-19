@@ -973,6 +973,224 @@ describe('LearningRecordRepository', () => {
     });
   });
 
+  describe('delete', () => {
+    it('존재하는 기록을 삭제한다', async () => {
+      // Given
+      const input: CreateLearningRecordInput = {
+        userId: 'user-123',
+        prompt: '테스트 프롬프트',
+        response: '테스트 응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: ['test'],
+      };
+      const created = await repository.create(input);
+
+      // When
+      await repository.delete(created.id);
+
+      // Then
+      const found = await repository.findById(created.id);
+      expect(found).toBeNull();
+    });
+
+    it('삭제 후 count가 감소한다', async () => {
+      // Given
+      const userId = 'user-123';
+      const record1 = await repository.create({
+        userId,
+        prompt: '프롬프트 1',
+        response: '응답 1',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      await repository.create({
+        userId,
+        prompt: '프롬프트 2',
+        response: '응답 2',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      expect(await repository.count(userId)).toBe(2);
+
+      // When
+      await repository.delete(record1.id);
+
+      // Then
+      expect(await repository.count(userId)).toBe(1);
+    });
+
+    it('존재하지 않는 ID 삭제 시 에러가 발생한다', async () => {
+      // When & Then
+      await expect(repository.delete('non-existent-id')).rejects.toThrow(
+        'Record not found'
+      );
+    });
+
+    it('삭제된 기록은 findByUserId 결과에 포함되지 않는다', async () => {
+      // Given
+      const userId = 'user-123';
+      const record1 = await repository.create({
+        userId,
+        prompt: '프롬프트 1',
+        response: '응답 1',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      const record2 = await repository.create({
+        userId,
+        prompt: '프롬프트 2',
+        response: '응답 2',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      await repository.delete(record1.id);
+      const results = await repository.findByUserId(userId);
+
+      // Then
+      expect(results).toHaveLength(1);
+      expect(results[0].id).toBe(record2.id);
+    });
+
+    it('삭제된 기록은 search 결과에 포함되지 않는다', async () => {
+      // Given
+      const userId = 'user-123';
+      const record = await repository.create({
+        userId,
+        prompt: '특별한 키워드가 있는 프롬프트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      await repository.delete(record.id);
+      const results = await repository.search(userId, '특별한');
+
+      // Then
+      expect(results).toHaveLength(0);
+    });
+  });
+
+  describe('deleteMany', () => {
+    it('여러 기록을 한번에 삭제한다', async () => {
+      // Given
+      const userId = 'user-123';
+      const record1 = await repository.create({
+        userId,
+        prompt: '프롬프트 1',
+        response: '응답 1',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      const record2 = await repository.create({
+        userId,
+        prompt: '프롬프트 2',
+        response: '응답 2',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+      const record3 = await repository.create({
+        userId,
+        prompt: '프롬프트 3',
+        response: '응답 3',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When
+      await repository.deleteMany([record1.id, record2.id]);
+
+      // Then
+      expect(await repository.findById(record1.id)).toBeNull();
+      expect(await repository.findById(record2.id)).toBeNull();
+      expect(await repository.findById(record3.id)).not.toBeNull();
+    });
+
+    it('빈 배열로 deleteMany를 호출해도 에러가 발생하지 않는다', async () => {
+      // When & Then
+      await expect(repository.deleteMany([])).resolves.not.toThrow();
+    });
+
+    it('존재하지 않는 ID가 포함되어 있어도 에러 없이 진행된다', async () => {
+      // Given
+      const record = await repository.create({
+        userId: 'user-123',
+        prompt: '프롬프트',
+        response: '응답',
+        model: 'llama2',
+        category: LearningCategory.BASIC,
+        tags: [],
+      });
+
+      // When - 존재하는 ID와 존재하지 않는 ID를 함께 전달
+      await repository.deleteMany([record.id, 'non-existent-id']);
+
+      // Then
+      expect(await repository.findById(record.id)).toBeNull();
+    });
+
+    it('deleteMany 후 count가 올바르게 감소한다', async () => {
+      // Given
+      const userId = 'user-123';
+      const records = [];
+      for (let i = 0; i < 5; i++) {
+        const record = await repository.create({
+          userId,
+          prompt: `프롬프트 ${i}`,
+          response: '응답',
+          model: 'llama2',
+          category: LearningCategory.BASIC,
+          tags: [],
+        });
+        records.push(record);
+      }
+
+      expect(await repository.count(userId)).toBe(5);
+
+      // When
+      await repository.deleteMany([records[0].id, records[2].id, records[4].id]);
+
+      // Then
+      expect(await repository.count(userId)).toBe(2);
+    });
+
+    it('모든 기록을 삭제할 수 있다', async () => {
+      // Given
+      const userId = 'user-123';
+      const records = [];
+      for (let i = 0; i < 3; i++) {
+        const record = await repository.create({
+          userId,
+          prompt: `프롬프트 ${i}`,
+          response: '응답',
+          model: 'llama2',
+          category: LearningCategory.BASIC,
+          tags: [],
+        });
+        records.push(record);
+      }
+
+      // When
+      await repository.deleteMany(records.map((r) => r.id));
+
+      // Then
+      expect(await repository.count(userId)).toBe(0);
+      expect(await repository.findByUserId(userId)).toEqual([]);
+    });
+  });
+
   describe('count', () => {
     it('사용자의 학습 기록 수를 반환한다', async () => {
       // Given
