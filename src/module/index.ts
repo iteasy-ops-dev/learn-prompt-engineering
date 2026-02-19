@@ -81,3 +81,16 @@ export {
   // Evaluation service factory
   createEvaluationService,
 } from './evaluationService';
+
+export {
+  // Hint/Guide types
+  GuideType,
+  HintErrorCode,
+  HintServiceError,
+  type HintResult,
+  type HintUsage,
+  type GuideContent,
+  type HintService,
+  // Hint service factory
+  createHintService,
+} from './hintService';
