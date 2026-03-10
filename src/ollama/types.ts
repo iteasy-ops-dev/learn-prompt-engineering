@@ -21,10 +21,12 @@ export const OLLAMA_DEFAULT_CONFIG = {
  * 텍스트 생성 요청 옵션
  */
 export interface GenerateOptions {
-  /** 온도 (창의성 조절, 0.0-1.0) */
+  /** 온도 (창의성 조절, 0.0-2.0) */
   temperature?: number;
-  /** Top-p 샘플링 */
+  /** Top-p 샘플링 (0.0-1.0) */
   top_p?: number;
+  /** Top-k 샘플링 (1-100) */
+  top_k?: number;
   /** 최대 토큰 수 */
   max_tokens?: number;
 }
@@ -110,7 +112,7 @@ export enum OllamaErrorCode {
  */
 export const OLLAMA_ERROR_MESSAGES: Record<OllamaErrorCode, string> = {
   [OllamaErrorCode.CONNECTION_FAILED]:
-    'Ollama 서버에 연결할 수 없습니다. Ollama가 실행 중인지 확인해주세요.',
+    'API 서버에 연결할 수 없습니다. API 키와 네트워크 연결을 확인해주세요.',
   [OllamaErrorCode.MODEL_NOT_FOUND]:
     '요청한 모델을 찾을 수 없습니다. 설치된 모델을 확인해주세요.',
   [OllamaErrorCode.TIMEOUT]: '응답 시간이 초과되었습니다. 다시 시도해주세요.',

@@ -50,7 +50,7 @@ describe('Ollama Types', () => {
 
     it('should have Korean error messages', () => {
       expect(OLLAMA_ERROR_MESSAGES[OllamaErrorCode.CONNECTION_FAILED]).toContain(
-        'Ollama'
+        'API'
       );
       expect(OLLAMA_ERROR_MESSAGES[OllamaErrorCode.MODEL_NOT_FOUND]).toContain(
         '모델'

@@ -299,12 +299,12 @@ describe('E2E: User Journey Tests', () => {
 
       // === 5단계: AI 응답 받기 ===
       const responseConfig = createResponseDisplayConfig({
-        enableCopy: true,
+        showCopyButton: true,
         showMetadata: true,
       });
 
       let responseState = createResponseDisplayState({
-        initialContent: '',
+        content: '',
         isStreaming: false,
       });
 
@@ -383,7 +383,7 @@ describe('E2E: User Journey Tests', () => {
       // 진행률 표시
       const progressConfig = createProgressConfig({
         showPercentage: true,
-        animated: true,
+        animate: true,
       });
 
       const progressState = createProgressState({

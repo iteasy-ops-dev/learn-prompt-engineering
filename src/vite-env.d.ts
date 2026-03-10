@@ -6,23 +6,20 @@
  */
 interface ImportMetaEnv {
   // ========================================
-  // Ollama API 설정
+  // OpenAI API 설정
   // ========================================
 
-  /** Ollama 서버 기본 URL */
-  readonly VITE_OLLAMA_BASE_URL?: string;
+  /** OpenAI API 키 */
+  readonly VITE_OPENAI_API_KEY?: string;
 
   /** 기본 모델 */
-  readonly VITE_OLLAMA_DEFAULT_MODEL?: string;
-
-  /** 연결 타임아웃 (밀리초) */
-  readonly VITE_OLLAMA_CONNECTION_TIMEOUT?: string;
+  readonly VITE_OPENAI_DEFAULT_MODEL?: string;
 
   /** 응답 타임아웃 (밀리초) */
-  readonly VITE_OLLAMA_RESPONSE_TIMEOUT?: string;
+  readonly VITE_OPENAI_RESPONSE_TIMEOUT?: string;
 
   /** 최대 재시도 횟수 */
-  readonly VITE_OLLAMA_MAX_RETRIES?: string;
+  readonly VITE_OPENAI_MAX_RETRIES?: string;
 
   // ========================================
   // 앱 설정

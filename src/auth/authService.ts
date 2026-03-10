@@ -5,6 +5,7 @@
 
 import type { User, Session } from './types';
 import { calculateSessionExpiry, isSessionExpired } from './types';
+import { getSharedStorage, type StorageInterface } from '../app/storage';
 
 /**
  * localStorage 키 상수
@@ -103,8 +104,10 @@ function serializeSession(session: Session): SerializedSession {
 export class AuthService {
   private currentUser: User | null = null;
   private currentSession: Session | null = null;
+  private storage: StorageInterface;
 
-  constructor() {
+  constructor(storage?: StorageInterface) {
+    this.storage = storage ?? getSharedStorage();
     this.restoreSession();
   }
 
@@ -253,8 +256,8 @@ export class AuthService {
    */
   private restoreSession(): void {
     try {
-      const sessionData = localStorage.getItem(STORAGE_KEYS.SESSION);
-      const userData = localStorage.getItem(STORAGE_KEYS.USER);
+      const sessionData = this.storage.getItem(STORAGE_KEYS.SESSION);
+      const userData = this.storage.getItem(STORAGE_KEYS.USER);
 
       if (!sessionData || !userData) {
         return;
@@ -282,7 +285,7 @@ export class AuthService {
    */
   private loadUsers(): User[] {
     try {
-      const data = localStorage.getItem(STORAGE_KEYS.USERS);
+      const data = this.storage.getItem(STORAGE_KEYS.USERS);
       if (!data) {
         return [];
       }
@@ -299,7 +302,7 @@ export class AuthService {
   private saveUser(user: User): void {
     const users = this.loadUsers();
     users.push(user);
-    localStorage.setItem(
+    this.storage.setItem(
       STORAGE_KEYS.USERS,
       JSON.stringify(users.map(serializeUser))
     );
@@ -313,7 +316,7 @@ export class AuthService {
     const index = users.findIndex((u) => u.id === user.id);
     if (index !== -1) {
       users[index] = user;
-      localStorage.setItem(
+      this.storage.setItem(
         STORAGE_KEYS.USERS,
         JSON.stringify(users.map(serializeUser))
       );
@@ -325,11 +328,11 @@ export class AuthService {
    */
   private persistCurrentState(): void {
     if (this.currentUser && this.currentSession) {
-      localStorage.setItem(
+      this.storage.setItem(
         STORAGE_KEYS.USER,
         JSON.stringify(serializeUser(this.currentUser))
       );
-      localStorage.setItem(
+      this.storage.setItem(
         STORAGE_KEYS.SESSION,
         JSON.stringify(serializeSession(this.currentSession))
       );
@@ -340,7 +343,7 @@ export class AuthService {
    * 저장된 세션 삭제
    */
   private clearStoredSession(): void {
-    localStorage.removeItem(STORAGE_KEYS.USER);
-    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    this.storage.removeItem(STORAGE_KEYS.USER);
+    this.storage.removeItem(STORAGE_KEYS.SESSION);
   }
 }

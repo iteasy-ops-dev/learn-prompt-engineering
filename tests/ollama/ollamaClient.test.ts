@@ -516,7 +516,7 @@ describe('OllamaClient', () => {
       );
 
       expect(mockFetch).toHaveBeenCalledTimes(2);
-      expect(completeResponse?.response).toBe('Success');
+      expect(completeResponse!.response).toBe('Success');
     });
 
     it('should handle empty response gracefully', async () => {
@@ -537,7 +537,7 @@ describe('OllamaClient', () => {
       );
 
       expect(tokens).toEqual(['']);
-      expect(completeResponse?.response).toBe('');
+      expect(completeResponse!.response).toBe('');
     });
 
     it('should handle malformed JSON in stream gracefully', async () => {
@@ -568,7 +568,7 @@ describe('OllamaClient', () => {
       );
 
       expect(tokens).toEqual(['Valid']);
-      expect(completeResponse?.response).toBe('Valid');
+      expect(completeResponse!.response).toBe('Valid');
     });
   });
 

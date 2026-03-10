@@ -38,7 +38,7 @@ describe('AuthMiddleware', () => {
   describe('requireAuth', () => {
     it('인증된 사용자는 접근이 허용되어야 함', async () => {
       const { AuthService } = await import('../../src/auth/authService');
-      const { requireAuth, AuthResult } = await import('../../src/auth/authMiddleware');
+      const { requireAuth } = await import('../../src/auth/authMiddleware');
 
       const authService = new AuthService();
       await authService.login('testuser');

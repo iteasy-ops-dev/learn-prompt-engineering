@@ -15,6 +15,12 @@ export enum ExerciseType {
   IMPROVE = 'improve',
   /** 비교하기 */
   COMPARE = 'compare',
+  /** 프롬프트 체이닝 - 여러 단계 프롬프트 연결 */
+  CHAIN = 'chain',
+  /** 디버깅 - 잘못된 프롬프트 수정 */
+  DEBUG = 'debug',
+  /** 프로젝트 - 실전 프로젝트 */
+  PROJECT = 'project',
 }
 
 /**
@@ -93,6 +99,39 @@ export interface Exercise {
 }
 
 /**
+ * 퀴즈 문제 인터페이스
+ */
+export interface QuizQuestion {
+  /** 고유 식별자 */
+  id: string;
+  /** 문제 */
+  question: string;
+  /** 선택지 */
+  options: string[];
+  /** 정답 인덱스 */
+  correctIndex: number;
+  /** 해설 */
+  explanation: string;
+}
+
+/**
+ * 키 포인트 (핵심 개념)
+ */
+export type KeyPoint = string;
+
+/**
+ * 실제 사용 사례
+ */
+export interface RealWorldUseCase {
+  /** 사례 제목 */
+  title: string;
+  /** 사례 설명 */
+  description: string;
+  /** 관련 산업/분야 */
+  industry?: string;
+}
+
+/**
  * 모듈 콘텐츠 인터페이스
  * 학습 모듈의 내용 구성
  */
@@ -105,6 +144,12 @@ export interface ModuleContent {
   tips: string[];
   /** 흔한 실수 목록 */
   commonMistakes: string[];
+  /** 핵심 포인트 (선택적) */
+  keyPoints?: KeyPoint[];
+  /** 관련 기법 링크 (선택적) */
+  relatedTechniques?: string[];
+  /** 실제 사용 사례 (선택적) */
+  realWorldUseCases?: RealWorldUseCase[];
 }
 
 /**
@@ -128,6 +173,8 @@ export interface LearningModule {
   exercises: Exercise[];
   /** 예상 소요 시간 (분) */
   estimatedMinutes: number;
+  /** 퀴즈 문제 목록 (선택적) */
+  quiz?: QuizQuestion[];
 }
 
 /**

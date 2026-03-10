@@ -12,6 +12,17 @@ export default defineConfig({
     },
   },
 
+  // 개발 서버 설정
+  server: {
+    proxy: {
+      '/api/openai': {
+        target: 'https://api.openai.com/v1',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/openai/, ''),
+      },
+    },
+  },
+
   build: {
     // 출력 디렉토리
     outDir: 'dist',
@@ -26,14 +37,27 @@ export default defineConfig({
         manualChunks: {
           // 인증 관련 코드
           auth: ['./src/auth/index.ts'],
-          // Ollama API 클라이언트
+          // LLM API 클라이언트
           ollama: ['./src/ollama/index.ts'],
+          openai: ['./src/openai/openaiClient.ts'],
           // 학습 기록 관리
           learning: ['./src/learning/index.ts'],
           // 학습 모듈 시스템
           module: ['./src/module/index.ts'],
           // UI 컴포넌트
           ui: ['./src/ui/index.ts'],
+          // 앱 코어 (상태, 서비스, 렌더링, 핸들러)
+          app: [
+            './src/app/state.ts',
+            './src/app/storage.ts',
+            './src/app/markdown.ts',
+            './src/app/domElements.ts',
+            './src/app/services.ts',
+            './src/app/connection.ts',
+            './src/app/navigation.ts',
+            './src/app/renderers.ts',
+            './src/app/handlers.ts',
+          ],
         },
         // 청크 파일명 패턴
         chunkFileNames: 'chunks/[name]-[hash].js',

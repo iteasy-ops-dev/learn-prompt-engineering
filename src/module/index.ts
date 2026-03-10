@@ -15,6 +15,9 @@ export {
   type UserProgress,
   type ExerciseProgress,
   type UserAttempt,
+  type QuizQuestion,
+  type KeyPoint,
+  type RealWorldUseCase,
   // Input types
   type CreateLearningModuleInput,
   type CreateUserProgressInput,

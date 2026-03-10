@@ -182,12 +182,12 @@ describe('학습 모듈 타입', () => {
 
       // 필수 필드 누락
       const missingTitle = createValidModule();
-      delete (missingTitle as Record<string, unknown>).title;
+      delete (missingTitle as unknown as Record<string, unknown>).title;
       expect(isLearningModule(missingTitle)).toBe(false);
 
       // 잘못된 타입
       const invalidLevel = createValidModule();
-      (invalidLevel as Record<string, unknown>).level = 'one';
+      (invalidLevel as unknown as Record<string, unknown>).level = 'one';
       expect(isLearningModule(invalidLevel)).toBe(false);
     });
   });
@@ -288,12 +288,12 @@ describe('학습 모듈 타입', () => {
 
       // 필수 필드 누락
       const missingUserId = createValidProgress();
-      delete (missingUserId as Record<string, unknown>).userId;
+      delete (missingUserId as unknown as Record<string, unknown>).userId;
       expect(isUserProgress(missingUserId)).toBe(false);
 
       // 잘못된 상태
       const invalidStatus = createValidProgress();
-      (invalidStatus as Record<string, unknown>).status = 'invalid';
+      (invalidStatus as unknown as Record<string, unknown>).status = 'invalid';
       expect(isUserProgress(invalidStatus)).toBe(false);
     });
   });

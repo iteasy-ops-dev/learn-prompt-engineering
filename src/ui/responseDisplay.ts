@@ -340,8 +340,6 @@ export function extractCodeBlocks(content: string): CodeBlock[] {
   const codeBlockRegex = /```(\w*)\n?([\s\S]*?)```/g;
 
   let match: RegExpExecArray | null;
-  const lines = content.split('\n');
-  let currentLine = 0;
 
   while ((match = codeBlockRegex.exec(content)) !== null) {
     const fullMatch = match[0];
@@ -633,7 +631,7 @@ export function isResponseEmpty(state: ResponseDisplayState): boolean {
  */
 export function getContainerStyle(
   config: ResponseDisplayConfig,
-  state: ResponseDisplayState
+  _state: ResponseDisplayState
 ): Record<string, string> {
   const style: Record<string, string> = {};
 

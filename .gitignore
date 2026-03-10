@@ -46,6 +46,10 @@ tmp/
 temp/
 *.tmp
 
+# Playwright
+test-results/
+playwright-report/
+
 # Package manager lock files (keep one)
 # package-lock.json
 # yarn.lock

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.git/
+.env*.local
+test-results/
+playwright-report/
+coverage/
+.cache/
+*.log
+.DS_Store
+markdown-rendering-test.png

@@ -8,7 +8,7 @@
  * - 힌트 본 후에도 완료 가능
  */
 
-import { LearningModule, Exercise } from './types';
+import type { LearningModule } from './types';
 import { StorageInterface } from './progressService';
 
 /**

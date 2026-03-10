@@ -7,12 +7,12 @@
  */
 
 import {
-  UserProgress,
-  ExerciseProgress,
   UserAttempt,
   ProgressStatus,
+} from './types';
+import type {
+  UserProgress,
   LearningModule,
-  createProgressId,
 } from './types';
 
 /**
@@ -564,7 +564,7 @@ export function createProgressService(
 
     async isModuleLocked(
       userId: string,
-      moduleId: string,
+      _moduleId: string,
       prerequisites: string[]
     ): Promise<boolean> {
       loadFromStorage();

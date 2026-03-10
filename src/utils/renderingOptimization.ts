@@ -203,7 +203,8 @@ export interface ImageDimensions {
 /**
  * 디바운스된 함수
  */
-export interface DebouncedFunction<T extends (...args: unknown[]) => unknown> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface DebouncedFunction<T extends (...args: any[]) => any> {
   (...args: Parameters<T>): void;
   cancel: () => void;
   flush: () => void;
@@ -212,7 +213,8 @@ export interface DebouncedFunction<T extends (...args: unknown[]) => unknown> {
 /**
  * 스로틀된 함수
  */
-export interface ThrottledFunction<T extends (...args: unknown[]) => unknown> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface ThrottledFunction<T extends (...args: any[]) => any> {
   (...args: Parameters<T>): void;
   cancel: () => void;
 }
@@ -228,7 +230,8 @@ export interface ThrottledFunction<T extends (...args: unknown[]) => unknown> {
  * @param options - 메모이제이션 옵션
  * @returns 메모이제이션된 함수
  */
-export function memoize<T extends (...args: unknown[]) => unknown>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function memoize<T extends (...args: any[]) => any>(
   fn: T,
   options: MemoizeOptions = {}
 ): T {
@@ -269,7 +272,8 @@ export function memoize<T extends (...args: unknown[]) => unknown>(
  * @param expiryMs - 만료 시간 (밀리초)
  * @returns 메모이제이션된 함수
  */
-export function memoizeWithExpiry<T extends (...args: unknown[]) => unknown>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function memoizeWithExpiry<T extends (...args: any[]) => any>(
   fn: T,
   expiryMs: number
 ): T {
@@ -298,8 +302,10 @@ export function memoizeWithExpiry<T extends (...args: unknown[]) => unknown>(
  * @param resultFunc - 결과 함수
  * @returns 메모이제이션된 셀렉터
  */
-export function createMemoizedSelector<TState, TResult, TInputs extends unknown[]>(
-  inputSelectors: { [K in keyof TInputs]: (state: TState) => TInputs[K] },
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function createMemoizedSelector<TState, TResult, TInputs extends any[]>(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  inputSelectors: { [K in keyof TInputs]: (state: any) => TInputs[K] },
   resultFunc: (...inputs: TInputs) => TResult
 ): (state: TState) => TResult {
   let lastInputs: TInputs | null = null;
@@ -332,7 +338,8 @@ export function createMemoizedSelector<TState, TResult, TInputs extends unknown[
  * @param options - 디바운스 옵션
  * @returns 디바운스된 함수
  */
-export function debounce<T extends (...args: unknown[]) => unknown>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function debounce<T extends (...args: any[]) => any>(
   fn: T,
   wait: number,
   options: DebounceOptions = {}
@@ -341,11 +348,10 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
   let lastArgs: Parameters<T> | null = null;
   let lastCallTime: number | null = null;
-  let result: ReturnType<T> | undefined;
 
   const invokeFunc = () => {
     if (lastArgs !== null) {
-      result = fn(...lastArgs) as ReturnType<T>;
+      fn(...lastArgs);
       lastArgs = null;
     }
   };
@@ -407,7 +413,8 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
  * @param options - 스로틀 옵션
  * @returns 스로틀된 함수
  */
-export function throttle<T extends (...args: unknown[]) => unknown>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function throttle<T extends (...args: any[]) => any>(
   fn: T,
   wait: number,
   options: ThrottleOptions = {}

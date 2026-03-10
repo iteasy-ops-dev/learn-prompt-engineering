@@ -421,3 +421,25 @@ export type {
   LoadingStyleClasses,
   LoadingEventHandlers,
 } from './loading';
+
+// Ollama 설정 컴포넌트
+export {
+  initializeSettingsUI,
+  updateUIFromSettings,
+  updateModelDropdown,
+  toggleSettingsPanel,
+  isSettingsPanelVisible,
+  getSettingsPanelStyles,
+  getSettingsPanelHTML,
+  getOllamaSettings,
+  updateOllamaSettings,
+  getAvailableModels,
+  SETTINGS_LIMITS,
+  formatSettingValue,
+} from './ollamaSettings';
+
+// Ollama 설정 타입 내보내기
+export type {
+  OllamaSettingsUIElements,
+  OnSettingsChangeCallback,
+} from './ollamaSettings';

@@ -54,15 +54,16 @@ export default defineConfig({
     // Rollup 옵션
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'src/index.ts'),
+        main: resolve(__dirname, 'index.html'),
       },
       output: {
         // 수동 청크 분리 (코드 스플리팅)
         manualChunks: {
           // 인증 관련 코드
           auth: ['./src/auth/index.ts'],
-          // Ollama API 클라이언트
+          // LLM API 클라이언트
           ollama: ['./src/ollama/index.ts'],
+          openai: ['./src/openai/openaiClient.ts'],
           // 학습 기록 관리
           learning: ['./src/learning/index.ts'],
           // 학습 모듈 시스템
@@ -71,6 +72,18 @@ export default defineConfig({
           ui: ['./src/ui/index.ts'],
           // 유틸리티
           utils: ['./src/utils/index.ts'],
+          // 앱 코어
+          app: [
+            './src/app/state.ts',
+            './src/app/storage.ts',
+            './src/app/markdown.ts',
+            './src/app/domElements.ts',
+            './src/app/services.ts',
+            './src/app/connection.ts',
+            './src/app/navigation.ts',
+            './src/app/renderers.ts',
+            './src/app/handlers.ts',
+          ],
         },
         // 청크 파일명 패턴 (해시 포함)
         chunkFileNames: 'chunks/[name]-[hash].js',

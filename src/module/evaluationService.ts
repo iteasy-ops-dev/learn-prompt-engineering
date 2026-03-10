@@ -8,7 +8,8 @@
  * - AI 기반 피드백 (선택, 추후 확장)
  */
 
-import { ExerciseType } from './types';
+// ExerciseType은 getCriteriaByExerciseType에서 문자열로 사용됨
+import type { ExerciseType as _ExerciseType } from './types';
 
 /**
  * 평가 기준 인터페이스

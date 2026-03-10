@@ -401,12 +401,12 @@ describe('Integration Tests', () => {
 
       // 4. 응답 표시 컴포넌트 초기화
       const responseConfig = createResponseDisplayConfig({
-        enableCopy: true,
+        showCopyButton: true,
         showMetadata: true,
       });
 
       let responseState = createResponseDisplayState({
-        initialContent: '',
+        content: '',
         isStreaming: false,
       });
 
@@ -441,7 +441,7 @@ describe('Integration Tests', () => {
       // 8. 진행률 컴포넌트 업데이트
       const progressConfig = createProgressConfig({
         showPercentage: true,
-        animated: true,
+        animate: true,
       });
 
       let progressState = createProgressState({
